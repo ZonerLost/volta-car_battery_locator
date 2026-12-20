@@ -20,7 +20,6 @@ import '../../views/screens/report_module/report_issue.dart';
 import '../../views/screens/report_module/wrong_location.dart';
 import '../../views/screens/search_module/recent_searches.dart';
 
-
 class AppRoutes {
   // Route Names
   static const String splash = '/';
@@ -52,11 +51,11 @@ class AppRoutes {
   // Central Route Generator
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
-    // LAUNCH
+      // LAUNCH
       case splash:
         return MaterialPageRoute(builder: (_) => const SplashScreen());
 
-    // AUTH
+      // AUTH
       case login:
         return MaterialPageRoute(builder: (_) => const LoginScreen());
       case signup:
@@ -70,19 +69,21 @@ class AppRoutes {
       case waiverDetail:
         return MaterialPageRoute(builder: (_) => const WavierDetailScreen());
 
-    // NAV / HOME
+      // NAV / HOME
       case bottomNav:
         return MaterialPageRoute(builder: (_) => const BottomNavBar());
       case home:
         return MaterialPageRoute(builder: (_) => const HomeScreen());
       case locateBattery:
-        return MaterialPageRoute(builder: (_) => const LocateBatteryScreen(carId: '',));
+        return MaterialPageRoute(
+          builder: (_) => const LocateBatteryScreen(carId: ''),
+        );
 
-    // NOTIFICATIONS
+      // NOTIFICATIONS
       case notifications:
         return MaterialPageRoute(builder: (_) => const NotificationScreen());
 
-    // PROFILE
+      // PROFILE
       case profileSettings:
         return MaterialPageRoute(builder: (_) => const ProfileSettingsScreen());
       case editProfile:
@@ -92,7 +93,7 @@ class AppRoutes {
       case privacy:
         return MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen());
 
-    // REPORT
+      // REPORT
       case reportIssue:
         return MaterialPageRoute(builder: (_) => const ReportIssueScreen());
       case generalFeedback:
@@ -102,15 +103,15 @@ class AppRoutes {
       case wrongLocation:
         return MaterialPageRoute(builder: (_) => const WrongLocationScreen());
 
-    // SEARCH
+      // SEARCH
       case recentSearches:
         return MaterialPageRoute(builder: (_) => const RecentSearchesScreen());
 
       default:
         return MaterialPageRoute(
-          builder: (_) => const Scaffold(
-            body: Center(child: Text('Route not found')),
-          ),
+          builder:
+              (_) =>
+                  const Scaffold(body: Center(child: Text('Route not found'))),
         );
     }
   }

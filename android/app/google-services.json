@@ -5,7 +5,43 @@
     "storage_bucket": "battery-5c717.firebasestorage.app"
   },
   "client": [
-   {
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:33594735082:android:a286a4c0b4268ec19f5a93",
+        "android_client_info": {
+          "package_name": "com.example.fire_fighter"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "33594735082-2afpfnnkllodv6sd7h5vlt2o8gelraj7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCpsGZYFTv-yQZKdN70HUAhps8Fcp3Sqgk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "33594735082-2afpfnnkllodv6sd7h5vlt2o8gelraj7.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "33594735082-0tmght6l26lhuobp5q4jannsplta6cn7.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.fireFighter"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
       "client_info": {
         "mobilesdk_app_id": "1:33594735082:android:77de174d20ab4ae09f5a93",
         "android_client_info": {
@@ -13,6 +49,46 @@
         }
       },
       "oauth_client": [
+        {
+          "client_id": "33594735082-buh831vnphbs5s58bj46tbocsb4ah5iu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.firefighter.comr",
+            "certificate_hash": "c6125cb7ef5406e0d7649de23ee718475f6a5d6d"
+          }
+        },
+        {
+          "client_id": "33594735082-cne8q176bv3vtc0eustehgmbe2k7hb1i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.firefighter.comr",
+            "certificate_hash": "8ce64d5be68eef633b785a44ab81b99b570a2cb8"
+          }
+        },
+        {
+          "client_id": "33594735082-d17ivbsrpu70gbnvlb3tbi1vnepnmp1c.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.firefighter.comr",
+            "certificate_hash": "42d31783f602a8af0e61a7ac9058f4f2a3272c75"
+          }
+        },
+        {
+          "client_id": "33594735082-olookmtpuau8b78skjslt8d4f7cvo17s.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.firefighter.comr",
+            "certificate_hash": "387ebd0ed13f10e3f889d4d58cfa0aba76d84c74"
+          }
+        },
+        {
+          "client_id": "33594735082-qhuhhqu7c7abl2mr1ro92tc4t0e4u9iq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.firefighter.comr",
+            "certificate_hash": "11a6b7eba6d7abe3778623e2c9131cc847608a0d"
+          }
+        },
         {
           "client_id": "33594735082-2afpfnnkllodv6sd7h5vlt2o8gelraj7.apps.googleusercontent.com",
           "client_type": 3

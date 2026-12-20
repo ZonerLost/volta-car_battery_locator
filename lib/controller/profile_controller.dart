@@ -5,12 +5,16 @@ import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
 import '../config/routes/routes.dart';
+import '../data/auth_repo.dart';
+import '../utils/app_snackbar.dart';
 
 class ProfileSettingsController extends GetxController {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final AuthRepo _authRepo = AuthRepo();
 
   final isLoading = true.obs;
+  final isDeleting = false.obs;
 
   final fullName = "User".obs;
   final email = "".obs;
@@ -35,8 +39,8 @@ class ProfileSettingsController extends GetxController {
         return;
       }
 
-      // fallback from auth
-      email.value = (u.email ?? "").trim();
+      final authEmail = (u.email ?? "").trim();
+      email.value = authEmail;
 
       // fetch from firestore users/{uid}
       final doc = await _db.collection("users").doc(u.uid).get();
@@ -45,7 +49,18 @@ class ProfileSettingsController extends GetxController {
       if (d != null) {
         fullName.value =
             (d["fullName"] ?? d["name"] ?? d["username"] ?? "User").toString();
-        email.value = (d["email"] ?? email.value).toString();
+        final storedEmail = (d["email"] ?? "").toString().trim();
+        if (authEmail.isNotEmpty && storedEmail != authEmail) {
+          email.value = authEmail;
+          await _db.collection("users").doc(u.uid).set({
+            "email": authEmail,
+            "pendingEmail": FieldValue.delete(),
+            "emailChangeRequestedAt": FieldValue.delete(),
+            "updatedAt": FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+        } else {
+          email.value = storedEmail.isEmpty ? email.value : storedEmail;
+        }
         photoUrl.value = (d["photoUrl"] ?? d["avatarUrl"] ?? "").toString();
       }
     } catch (_) {
@@ -75,6 +90,25 @@ class ProfileSettingsController extends GetxController {
   Future<void> clearCache() async {
     if (Get.isRegistered<RecentSearchesController>()) {
       await Get.find<RecentSearchesController>().clearAll();
+    }
+  }
+
+  bool get needsPasswordForDeletion => _authRepo.currentUserUsesPassword;
+
+  Future<bool> deleteAccount({String? password}) async {
+    try {
+      isDeleting.value = true;
+      await _authRepo.deleteAccount(password: password);
+      return true;
+    } catch (e) {
+      final message = e.toString().replaceFirst("Exception: ", "").trim();
+      AppSnackBar.show(
+        "Account deletion failed",
+        message.isEmpty ? "Please try again." : message,
+      );
+      return false;
+    } finally {
+      isDeleting.value = false;
     }
   }
 

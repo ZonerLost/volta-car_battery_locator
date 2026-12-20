@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fire_fighter/utils/app_snackbar.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -9,6 +10,7 @@ class EditProfileController extends GetxController {
 
   final fullNameC = TextEditingController();
   final emailC = TextEditingController();
+  final currentPasswordC = TextEditingController();
   final newPasswordC = TextEditingController();
 
   final isLoading = false.obs;
@@ -27,11 +29,10 @@ class EditProfileController extends GetxController {
   void onClose() {
     fullNameC.dispose();
     emailC.dispose();
+    currentPasswordC.dispose();
     newPasswordC.dispose();
     super.onClose();
   }
-
-  // ================= LOAD USER =================
 
   Future<void> loadUserData() async {
     try {
@@ -40,7 +41,7 @@ class EditProfileController extends GetxController {
       final user = _auth.currentUser;
       if (user == null) return;
 
-      _originalEmail = user.email ?? "";
+      _originalEmail = (user.email ?? "").trim();
       emailC.text = _originalEmail;
 
       final doc = await _db.collection("users").doc(user.uid).get();
@@ -50,92 +51,107 @@ class EditProfileController extends GetxController {
         fullNameC.text = (data["fullName"] ?? data["name"] ?? "").toString();
       }
     } catch (e) {
-      Get.snackbar("Error", e.toString());
+      AppSnackBar.show("Error", e.toString());
     } finally {
       isLoading.value = false;
     }
   }
 
-  // ================= SAVE PROFILE =================
-
-  Future<void> saveProfile() async {
+  Future<bool> saveProfile() async {
     final user = _auth.currentUser;
     if (user == null) {
-      Get.snackbar("Error", "User not logged in.");
-      return;
+      AppSnackBar.show("Error", "User not logged in.");
+      return false;
     }
 
     final name = fullNameC.text.trim();
-    final email = emailC.text.trim();
+    final email = _originalEmail;
+    final currentPass = currentPasswordC.text.trim();
+    final newPass = newPasswordC.text.trim();
+    final wantsPasswordChange = currentPass.isNotEmpty || newPass.isNotEmpty;
 
     if (name.isEmpty) {
-      Get.snackbar("Error", "Full name is required.");
-      return;
+      AppSnackBar.show("Error", "Full name is required.");
+      return false;
     }
-    if (email.isEmpty) {
-      Get.snackbar("Error", "Email is required.");
-      return;
+    if (wantsPasswordChange && currentPass.isEmpty) {
+      AppSnackBar.show("Error", "Enter your current password first.");
+      return false;
+    }
+    if (wantsPasswordChange && newPass.length < 6) {
+      AppSnackBar.show("Error", "Password must be at least 6 characters.");
+      return false;
     }
 
     try {
       isSaving.value = true;
 
-      // ✅ If email changed, in Firebase Auth v6 you use verifyBeforeUpdateEmail
-      // This sends a verification email and updates after verification.
-      if (email != _originalEmail && email.isNotEmpty) {
-        await user.verifyBeforeUpdateEmail(email);
-        // NOTE: email changes after user verifies the email from inbox.
-        // We'll still store requested email in Firestore for now.
+      if (wantsPasswordChange) {
+        await _updatePassword(user, currentPass, newPass);
       }
 
-      // ✅ Update Firestore profile
-      await _db.collection("users").doc(user.uid).set({
+      final data = <String, dynamic>{
         "fullName": name,
         "email": email,
         "updatedAt": FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
+        "pendingEmail": FieldValue.delete(),
+        "emailChangeRequestedAt": FieldValue.delete(),
+      };
 
-      Get.snackbar("Success",
-          email != _originalEmail
-              ? "Profile saved. Please verify email from inbox to update login email."
-              : "Profile updated successfully.");
+      await _db
+          .collection("users")
+          .doc(user.uid)
+          .set(data, SetOptions(merge: true));
 
-      Get.back(result: true);
+      currentPasswordC.clear();
+      newPasswordC.clear();
+      AppSnackBar.show(
+        "Success",
+        wantsPasswordChange
+            ? "Profile and password updated successfully."
+            : "Profile updated successfully.",
+      );
+
+      return true;
+    } on FirebaseAuthException catch (e) {
+      if (e.code == "requires-recent-login") {
+        AppSnackBar.show(
+          "Login Required",
+          "Please log in again before changing your password.",
+        );
+      } else if (e.code == "wrong-password" || e.code == "invalid-credential") {
+        AppSnackBar.show("Error", "Current password is incorrect.");
+      } else {
+        AppSnackBar.show("Error", e.message ?? e.code);
+      }
+      return false;
     } catch (e) {
-      Get.snackbar("Error", e.toString());
+      AppSnackBar.show("Error", e.toString());
+      return false;
     } finally {
       isSaving.value = false;
     }
   }
 
-  // ================= PASSWORD =================
-
-  Future<void> changePassword() async {
-    final user = _auth.currentUser;
-    if (user == null) {
-      Get.snackbar("Error", "User not logged in.");
-      return;
+  Future<void> _updatePassword(
+    User user,
+    String currentPass,
+    String newPass,
+  ) async {
+    final email = user.email;
+    if (email == null || email.trim().isEmpty) {
+      throw FirebaseAuthException(
+        code: "password-change-unavailable",
+        message: "Password change is not available for this account.",
+      );
     }
 
-    final pass = newPasswordC.text.trim();
-
-    if (pass.length < 6) {
-      Get.snackbar("Error", "Password must be at least 6 characters.");
-      return;
-    }
-
-    try {
-      isSaving.value = true;
-      await user.updatePassword(pass);
-
-      newPasswordC.clear();
-      Get.snackbar("Success", "Password updated successfully.");
-    } catch (e) {
-      // Usually requires re-login
-      Get.snackbar("Error", "Re-login required to change password.");
-    } finally {
-      isSaving.value = false;
-    }
+    final credential = EmailAuthProvider.credential(
+      email: email,
+      password: currentPass,
+    );
+    await user.reauthenticateWithCredential(credential);
+    await user.updatePassword(newPass);
   }
 
   void togglePasswordVisibility() {

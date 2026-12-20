@@ -1,30 +1,49 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:fire_fighter/views/screens/launch/safety/battery_safety.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:fire_fighter/main.dart';
-
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('battery warning is non-dismissible and requires Agree', (
+    WidgetTester tester,
+  ) async {
+    late BuildContext ctx;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (c) {
+            ctx = c;
+            return const Scaffold(body: Text('main page'));
+          },
+        ),
+      ),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    showBatterySafetyDialogIfNeeded(ctx);
+    await tester.pumpAndSettle();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('CAUTION: Vehicle Battery Safety'), findsOneWidget);
+    expect(find.textContaining('electrical shock'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Tapping outside the dialog must not dismiss it.
+    await tester.tapAt(const Offset(2, 2));
+    await tester.pumpAndSettle();
+    expect(find.text('CAUTION: Vehicle Battery Safety'), findsOneWidget);
+
+    // System back must not dismiss it.
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('CAUTION: Vehicle Battery Safety'), findsOneWidget);
+
+    // Agree closes it.
+    final agree = find.byKey(const Key('battery-safety-ok-button'));
+    await tester.ensureVisible(agree);
+    await tester.tap(agree);
+    await tester.pumpAndSettle();
+    expect(find.text('CAUTION: Vehicle Battery Safety'), findsNothing);
+
+    // Same session: does not show again.
+    showBatterySafetyDialogIfNeeded(ctx);
+    await tester.pumpAndSettle();
+    expect(find.text('CAUTION: Vehicle Battery Safety'), findsNothing);
   });
 }

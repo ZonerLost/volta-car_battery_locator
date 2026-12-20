@@ -59,94 +59,106 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
           // ✅ FIXED HEADER: Guest = no Obx, User = Obx
           isGuest
               ? Container(
-            padding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-            decoration: BoxDecoration(
-              color: kWhite,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: kBorderColor3),
-            ),
-            child: Row(
-              children: [
-                CommonImageView(
-                  imagePath: Assets.imagesProfile,
-                  height: 38,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 18,
                 ),
-                Gap(12),
-                Expanded(
-                  child: MyText(
-                    text: "User",
-                    size: 16,
-                    weight: FontWeight.w600,
-                    color: kFontText,
-                  ),
+                decoration: BoxDecoration(
+                  color: kWhite,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: kBorderColor3),
                 ),
-              ],
-            ),
-          )
-              : Obx(() => Container(
-            padding: const EdgeInsets.symmetric(
-                horizontal: 16, vertical: 18),
-            decoration: BoxDecoration(
-              color: kWhite,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: kBorderColor3),
-            ),
-            child: Row(
-              children: [
-                CommonImageView(
-                  imagePath: Assets.imagesProfile,
-                  height: 38,
-                ),
-                Gap(12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      MyText(
-                        text: c.isLoading.value
-                            ? "Loading..."
-                            : (c.fullName.value.isEmpty
-                            ? "User"
-                            : c.fullName.value),
+                child: Row(
+                  children: [
+                    CommonImageView(
+                      imagePath: Assets.imagesProfile,
+                      height: 38,
+                    ),
+                    Gap(12),
+                    Expanded(
+                      child: MyText(
+                        text: "User",
                         size: 16,
                         weight: FontWeight.w600,
                         color: kFontText,
                       ),
-                      MyText(
-                        text: c.isLoading.value ? "" : c.email.value,
-                        size: 14,
-                        color: kFontText,
+                    ),
+                  ],
+                ),
+              )
+              : Obx(
+                () => Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 18,
+                  ),
+                  decoration: BoxDecoration(
+                    color: kWhite,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: kBorderColor3),
+                  ),
+                  child: Row(
+                    children: [
+                      CommonImageView(
+                        imagePath: Assets.imagesProfile,
+                        height: 38,
+                      ),
+                      Gap(12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            MyText(
+                              text:
+                                  c.isLoading.value
+                                      ? "Loading..."
+                                      : (c.fullName.value.isEmpty
+                                          ? "User"
+                                          : c.fullName.value),
+                              size: 16,
+                              weight: FontWeight.w600,
+                              color: kFontText,
+                            ),
+                            MyText(
+                              text: c.isLoading.value ? "" : c.email.value,
+                              size: 14,
+                              maxLines: 1,
+                              textOverflow: TextOverflow.ellipsis,
+                              color: kFontText,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Bounce(
+                        onTap: () async {
+                          final res = await Get.to(
+                            () => const EditProfileScreen(),
+                          );
+                          if (res == true) {
+                            await c.refreshProfile();
+                          }
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: kPrimaryColor,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: MyText(
+                            text: "Edit",
+                            size: 12,
+                            color: kWhite,
+                            weight: FontWeight.w600,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-                Bounce(
-                  onTap: () async {
-                    final res =
-                    await Get.to(() => const EditProfileScreen());
-                    if (res == true) {
-                      await c.refreshProfile();
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: kPrimaryColor,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: MyText(
-                      text: "Edit",
-                      size: 12,
-                      color: kWhite,
-                      weight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          )),
+              ),
 
           Gap(32),
 
@@ -187,25 +199,6 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       onConfirm: () async {
                         await c.clearCache();
                       },
-
-                    );
-                  },
-                ),
-
-                _divider(),
-
-                _buildSettingTile(
-                  icon: Assets.imagesLogout,
-                  title: isGuest ? "Exit Guest" : "Logout",
-                  subtitle: isGuest
-                      ? "Return to login screen."
-                      : "Sign out of your account.",
-                  onTap: () {
-                    DialogHelper.LogoutDialog(
-                      context,
-                      onConfirm: () async {
-                        await c.logout(context);
-                      },
                     );
                   },
                 ),
@@ -218,6 +211,34 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                   subtitle: "Get help or report urgent issues.",
                   onTap: () => Get.to(() => const HelpCenterScreen()),
                 ),
+
+                _divider(),
+
+                _buildSettingTile(
+                  icon: Assets.imagesLogout,
+                  title: isGuest ? "Exit Guest" : "Logout",
+                  subtitle:
+                      isGuest
+                          ? "Return to login screen."
+                          : "Log out of your account.",
+                  onTap: () {
+                    DialogHelper.LogoutDialog(
+                      context,
+                      onConfirm: () async {
+                        await c.logout(context);
+                      },
+                    );
+                  },
+                ),
+                if (!isGuest) ...[
+                  _divider(),
+                  _buildSettingTile(
+                    icon: Assets.imagesClose,
+                    title: "Delete Account",
+                    subtitle: "Permanently delete your account and saved data.",
+                    onTap: () => _showDeleteAccountDialog(context),
+                  ),
+                ],
               ],
             ),
           ),
@@ -262,5 +283,61 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
 
   Widget _divider() {
     return Divider(height: 0, color: kDividerColor, indent: 16, endIndent: 16);
+  }
+
+  Future<void> _showDeleteAccountDialog(BuildContext context) async {
+    final passwordController = TextEditingController();
+    final needsPassword = c.needsPasswordForDeletion;
+
+    await Get.dialog<void>(
+      AlertDialog(
+        backgroundColor: kWhite,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text("Delete account permanently?"),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              "Your profile, recent searches, and Firebase account will be permanently deleted. This cannot be undone.",
+            ),
+            if (needsPassword) ...[
+              const Gap(16),
+              TextField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: "Current password",
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: Get.back, child: const Text("Cancel")),
+          Obx(
+            () => FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: kPrimaryColor),
+              onPressed:
+                  c.isDeleting.value
+                      ? null
+                      : () async {
+                        final deleted = await c.deleteAccount(
+                          password: passwordController.text,
+                        );
+                        if (!deleted || !context.mounted) return;
+                        Get.offAllNamed('/login');
+                      },
+              child: Text(
+                c.isDeleting.value ? "Deleting..." : "Delete permanently",
+              ),
+            ),
+          ),
+        ],
+      ),
+      barrierDismissible: false,
+    );
+    passwordController.dispose();
   }
 }
